@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\ContactMessage;
+use App\Notifications\NewContactMessage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\Rule;
 
 class ContactMessageController extends Controller
@@ -28,7 +30,14 @@ class ContactMessageController extends Controller
             'message' => ['required', 'string', 'min:20', 'max:5000'],
         ]);
 
-        ContactMessage::create($validated);
+        $contactMessage = ContactMessage::create($validated);
+
+        $adminEmail = config('portfolio.admin_email');
+
+        if (is_string($adminEmail) && $adminEmail !== '') {
+            Notification::route('mail', $adminEmail)
+                ->notify(new NewContactMessage($contactMessage));
+        }
 
         return redirect()
             ->route('home')

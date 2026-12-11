@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ContactMessage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class ContactMessageController extends Controller
@@ -16,8 +17,8 @@ class ContactMessageController extends Controller
 
         abort_unless(
             $adminEmail &&
-            auth()->check() &&
-            strcasecmp(auth()->user()->email, $adminEmail) === 0,
+            Auth::check() &&
+            strcasecmp(Auth::user()->email, $adminEmail) === 0,
             403
         );
     }
